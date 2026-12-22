@@ -186,6 +186,8 @@ h1, h2, p, .cartao-cliente, .cartao-titulo, .atencao-cliente, .atencao-texto, .a
     backdrop-filter: blur(16px) saturate(190%);
     box-shadow: inset 0 1px 1px var(--vidro-brilho), inset 0 -2px 4px rgba(127, 127, 127, .14), 0 10px 30px rgba(16, 24, 40, .2);
     touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+    /* Camada própria: no iPhone a barra não sai do lugar ao girar a tela. */
+    transform: translateZ(0); -webkit-transform: translateZ(0);
   }
   .menu-lista { position: relative; }
   .menu-item { position: relative; z-index: 1; }

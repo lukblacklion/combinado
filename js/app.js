@@ -455,6 +455,18 @@
     const aoMudarTamanho = function () { App.render(); };
     if (telaLarga.addEventListener) telaLarga.addEventListener('change', aoMudarTamanho);
     if (temaEscuroDoAparelho.addEventListener) temaEscuroDoAparelho.addEventListener('change', aplicarTema);
+    // No iPhone, ao girar a tela a barra de baixo pode ficar fora do lugar até a página
+    // ser mexida. Mexer a rolagem um pixel e voltar faz ela se acertar.
+    const acertarBarra = function () {
+      window.requestAnimationFrame(function () {
+        const y = window.scrollY;
+        window.scrollTo(window.scrollX, y + 1);
+        window.scrollTo(window.scrollX, y);
+      });
+    };
+    window.addEventListener('orientationchange', acertarBarra);
+    window.addEventListener('pageshow', acertarBarra);
+    window.addEventListener('resize', acertarBarra);
     App.render({ inicio: true });
   };
 
