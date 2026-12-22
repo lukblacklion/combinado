@@ -765,6 +765,7 @@ details[open] > .bloco-resumo::after { content: "−"; }
 .marcar-destaque { align-items: flex-start; padding: 12px; margin: 0 0 14px; border-radius: 12px; background: var(--apoio-suave); color: var(--apoio-texto); }
 .marcar-detalhe { display: block; font-weight: 500; font-size: .95rem; }
 .erro-form { margin: 0 0 12px; }
+.entrar-atalho { margin: 0 0 20px; }
 .tela-entrar form .botao-principal { transition: background-color .25s, color .25s; }
 .tela-entrar form .botao-principal:disabled:not(.ocupado) { background: var(--borda); color: var(--texto-2); box-shadow: none; opacity: 1; }
 .tela-entrar form .botao-principal.ocupado:disabled { opacity: .85; cursor: progress; }

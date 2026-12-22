@@ -106,6 +106,8 @@
     const senha = campoSenha('conta-senha', 'Senha', 'current-password');
     return moldura('Entrar', null,
       avisoIphone(),
+      A.existeAlguma() ? null : h('p', { class: 'nota nota-alerta' }, ic('alerta'),
+        'Ainda não há conta guardada aqui. A conta fica no aparelho e no navegador (ou ícone) onde foi criada. Se você baixou uma cópia dos dados, crie uma conta e restaure a cópia pelo Perfil.'),
       formulario('Entrar', async function (erro, tremer) {
         if (!valor(usuario).trim() || !valor(senha)) { erro.textContent = 'Preencha o usuário e a senha.'; return; }
         const r = await A.entrar(valor(usuario), valor(senha));
@@ -136,6 +138,8 @@
 
     return moldura('Criar conta', 'Sua conta começa vazia, pronta para os seus clientes.',
       avisoIphone(),
+      h('div', { class: 'acoes-coluna entrar-atalho' },
+        h('a', { class: 'botao botao-secundario botao-bloco', href: '#/entrar/conta' }, 'Já tenho conta: entrar')),
       formulario('Criar conta', async function (erro, tremer) {
         C.mostrarErro(trabalho, valor(trabalho) ? '' : 'Escolha o seu trabalho.');
         C.mostrarErro(usuario, A.problemaNoUsuario(valor(usuario)));
@@ -151,8 +155,6 @@
         window.App.render();
         window.scrollTo(0, 0);
       }, [trabalho, usuario, senha, repetir, mostrarSenhas([senha, repetir]), blocoAntigos]),
-      A.existeAlguma() ? h('div', { class: 'acoes-coluna' },
-        h('a', { class: 'botao botao-texto botao-bloco', href: '#/entrar' }, 'Já tenho conta')) : null,
       notaAparelho());
   }
 
@@ -197,8 +199,9 @@
 
   window.App.telas.entrar = function (rota) {
     if (pendente) return telaCodigo();
-    if (rota.id === 'criar' || !A.existeAlguma()) return telaCriar();
     if (rota.id === 'esqueci') return telaEsqueci();
+    if (rota.id === 'conta') return telaEntrar();
+    if (rota.id === 'criar' || !A.existeAlguma()) return telaCriar();
     return telaEntrar();
   };
 
