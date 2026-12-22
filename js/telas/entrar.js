@@ -53,20 +53,49 @@
       'A conta fica só neste aparelho e neste navegador. Ela separa os dados de cada pessoa, mas não é um cofre.');
   };
 
-  // Formulário com botão que espera a conta ser conferida.
+  // No iPhone, o navegador e o ícone não dividem as contas: avisar antes.
+  function avisoIphone() {
+    if (!U.ehIphone() || U.abertoPeloIcone() || window.location.protocol.indexOf('http') !== 0) return null;
+    return h('div', { class: 'faixa faixa-alerta aviso-iphone' }, ic('alerta'),
+      h('p', null, h('strong', null, 'No iPhone, faça isto primeiro: '),
+        'toque em compartilhar (ou ⋯) → Adicionar à Tela de Início e abra pelo ícone. O navegador e o ícone não dividem as contas.'));
+  }
+
+  function preenchido(entrada) {
+    if (entrada.value.trim()) return true;
+    // Senha preenchida pelo navegador pode ainda não aparecer no valor.
+    try { return entrada.matches(':-webkit-autofill'); } catch (e) { return false; }
+  }
+
+  // Formulário com botão cinza até preencher tudo; espera a conta ser conferida.
   function formulario(rotuloBotao, enviar, campos) {
     const erro = h('p', { class: 'erro erro-form', role: 'alert' });
     const botao = h('button', { class: 'botao botao-principal botao-bloco', type: 'submit' }, rotuloBotao);
+    let ocupado = false;
     const form = h('form', { novalidate: true, onsubmit: function (ev) {
       ev.preventDefault();
-      if (botao.disabled) return;
+      if (ocupado || botao.disabled) return;
       erro.textContent = '';
-      botao.disabled = true;
-      Promise.resolve(enviar(erro)).catch(function () {
+      ocupado = botao.disabled = true;
+      botao.classList.add('ocupado');
+      botao.textContent = 'Conferindo…';
+      Promise.resolve(enviar(erro, function () { window.App.tremer(form); })).catch(function () {
         erro.textContent = 'Algo deu errado. Feche o app, abra de novo e tente outra vez.';
-      }).then(function () { botao.disabled = false; });
+      }).then(function () {
+        ocupado = false;
+        botao.classList.remove('ocupado');
+        botao.textContent = rotuloBotao;
+        atualizar();
+      });
     } }, campos, erro, botao);
-    form.addEventListener('input', function () { erro.textContent = ''; });
+    function atualizar() {
+      if (ocupado) return;
+      botao.disabled = !Array.from(form.querySelectorAll('input:not([type="checkbox"])')).every(preenchido);
+    }
+    form.addEventListener('input', function () { erro.textContent = ''; atualizar(); });
+    form.addEventListener('change', atualizar);
+    form.addEventListener('animationstart', atualizar); // preenchimento automático
+    atualizar();
     return form;
   }
 
@@ -76,10 +105,11 @@
     const usuario = campoUsuario();
     const senha = campoSenha('conta-senha', 'Senha', 'current-password');
     return moldura('Entrar', null,
-      formulario('Entrar', async function (erro) {
+      avisoIphone(),
+      formulario('Entrar', async function (erro, tremer) {
         if (!valor(usuario).trim() || !valor(senha)) { erro.textContent = 'Preencha o usuário e a senha.'; return; }
         const r = await A.entrar(valor(usuario), valor(senha));
-        if (r.erro) { erro.textContent = r.erro; return; }
+        if (r.erro) { erro.textContent = r.erro; tremer(); return; }
         abrirApp(r.conta);
       }, [usuario, senha, mostrarSenhas([senha])]),
       h('div', { class: 'acoes-coluna' },
@@ -103,12 +133,13 @@
         h('span', { class: 'marcar-detalhe' }, U.plural(antigos.servicos.length, 'serviço', 'serviços') + ' e os dados do perfil. Sem marcar, a conta começa vazia.'))) : null;
 
     return moldura('Criar conta', 'Sua conta começa vazia, pronta para os seus clientes.',
-      formulario('Criar conta', async function (erro) {
+      avisoIphone(),
+      formulario('Criar conta', async function (erro, tremer) {
         C.mostrarErro(usuario, A.problemaNoUsuario(valor(usuario)));
         C.mostrarErro(senha, A.problemaNaSenha(valor(senha)));
         C.mostrarErro(repetir, valor(repetir) !== valor(senha) ? 'As duas senhas estão diferentes. Digite de novo.' : '');
         const primeiro = [usuario, senha, repetir].find(function (c) { return c.querySelector('[aria-invalid="true"]'); });
-        if (primeiro) { primeiro.querySelector('input').focus(); return; }
+        if (primeiro) { primeiro.querySelector('input').focus(); if (primeiro !== usuario) tremer(); return; }
         const r = await A.criar(valor(usuario), valor(senha));
         if (r.erro) { erro.textContent = r.erro; return; }
         if (trazer && trazer.checked) D.trazerDadosAntigos(r.conta.id);
@@ -130,10 +161,10 @@
     const senha = campoSenha('conta-senha', 'Senha nova', 'new-password', 'Pelo menos ' + A.SENHA_MINIMA + ' letras ou números.');
 
     return moldura('Esqueci a senha', null,
-      formulario('Trocar a senha', async function (erro) {
+      formulario('Trocar a senha', async function (erro, tremer) {
         if (!valor(usuario).trim() || !valor(codigo).trim()) { erro.textContent = 'Preencha o usuário e o código.'; return; }
         const r = await A.recuperar(valor(usuario), valor(codigo), valor(senha));
-        if (r.erro) { erro.textContent = r.erro; return; }
+        if (r.erro) { erro.textContent = r.erro; tremer(); return; }
         pendente = r;
         window.App.render();
         window.scrollTo(0, 0);

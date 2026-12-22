@@ -162,9 +162,27 @@
   /* ---------- Cópia de segurança ---------- */
 
   function baixarCopia() {
-    const blob = new Blob([D.exportar()], { type: 'application/json' });
+    const nome = 'combinado-copia-' + U.paraCampoData(U.agora()) + '.json';
+    const texto = D.exportar();
+    // No iPhone, o menu de compartilhar é o jeito mais seguro de salvar um arquivo.
+    if (U.ehIphone() && window.navigator.canShare && window.File) {
+      const envio = { files: [new File([texto], nome, { type: 'application/json' })] };
+      if (window.navigator.canShare(envio)) {
+        window.navigator.share(envio).then(function () {
+          window.App.avisar('Pronto. Confira se a cópia ficou salva.');
+        }).catch(function (e) {
+          if (!e || e.name !== 'AbortError') baixarArquivo(nome, texto); // AbortError: a pessoa só fechou
+        });
+        return;
+      }
+    }
+    baixarArquivo(nome, texto);
+  }
+
+  function baixarArquivo(nome, texto) {
+    const blob = new Blob([texto], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
-    const a = h('a', { href: url, download: 'combinado-copia-' + U.paraCampoData(U.agora()) + '.json', class: 'leitor' }, 'baixar');
+    const a = h('a', { href: url, download: nome, class: 'leitor' }, 'baixar');
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -202,7 +220,8 @@
       onchange: function () { restaurar(arquivo.files[0], erro); arquivo.value = ''; } });
     return h('section', { class: 'secao', 'aria-labelledby': 'titulo-copia' },
       h('h2', { class: 'secao-titulo', id: 'titulo-copia' }, 'Cópia dos seus dados'),
-      h('p', { class: 'texto-explica' }, 'Tudo fica guardado só neste navegador. Se limpar o navegador ou trocar de celular, os dados somem. Baixe uma cópia de vez em quando.'),
+      h('p', { class: 'texto-explica' }, 'Tudo fica guardado só neste navegador. Se limpar o navegador ou trocar de celular, os dados somem. Baixe uma cópia de vez em quando.' +
+        (U.ehIphone() ? ' No iPhone, escolha “Salvar em Arquivos”.' : '')),
       h('div', { class: 'acoes-coluna' },
         h('button', { class: 'botao botao-secundario botao-bloco', type: 'button', onclick: baixarCopia }, ic('baixar'), 'Baixar uma cópia'),
         h('button', { class: 'botao botao-secundario botao-bloco', type: 'button', onclick: function () { arquivo.click(); } }, ic('subir'), 'Restaurar de uma cópia')),
@@ -233,7 +252,7 @@
     const corpo = h('form', { novalidate: true, onsubmit: function (ev) {
       ev.preventDefault();
       window.Contas.outroCodigo(entrada.value).then(function (r) {
-        if (r.erro) { C.mostrarErro(campo, r.erro); entrada.focus(); return; }
+        if (r.erro) { C.mostrarErro(campo, r.erro); window.App.tremer(corpo); entrada.focus(); return; }
         window.App.abrirFolha('Anote este código', h('div', null,
           h('p', { class: 'folha-texto' }, 'O código antigo deixou de valer. Escreva este no caderno: ele aparece só agora.'),
           window.App.caixaCodigo(r.codigo),

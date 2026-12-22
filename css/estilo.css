@@ -37,7 +37,12 @@
   --sombra: 0 1px 2px rgba(16, 24, 40, .05), 0 1px 3px rgba(16, 24, 40, .07);
   --sombra-alta: 0 16px 40px rgba(16, 24, 40, .22);
   --raio: 14px;
-  --menu-altura: 68px;
+  --menu-altura: 78px; /* barra flutuante do celular, com a folga de baixo */
+  --item-altura: 56px;
+  --vidro-fundo: rgba(255, 255, 255, .68);
+  --vidro-borda: rgba(255, 255, 255, .85);
+  --vidro-brilho: rgba(255, 255, 255, .95);
+  --bolha-fundo: rgba(198, 40, 40, .11);
   --seguro-baixo: env(safe-area-inset-bottom, 0px);
   --fonte: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   color-scheme: light;
@@ -72,6 +77,11 @@
   --aviso-fundo: #F2F4F7;
   --aviso-texto: #15181D;
   --aviso-botao: #A11616;
+
+  --vidro-fundo: rgba(34, 40, 50, .66);
+  --vidro-borda: rgba(255, 255, 255, .13);
+  --vidro-brilho: rgba(255, 255, 255, .18);
+  --bolha-fundo: rgba(255, 138, 128, .17);
 
   --sombra: 0 1px 2px rgba(0, 0, 0, .4);
   --sombra-alta: 0 16px 40px rgba(0, 0, 0, .6);
@@ -151,7 +161,7 @@ h1, h2, p, .cartao-cliente, .cartao-titulo, .atencao-cliente, .atencao-texto, .a
 .menu-lista { display: grid; grid-template-columns: repeat(4, 1fr); max-width: 720px; margin: 0 auto; }
 .menu-item {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-  min-height: var(--menu-altura); padding: 6px 4px;
+  min-height: var(--item-altura); padding: 6px 4px;
   color: var(--texto-2); text-decoration: none; font-size: .85rem; font-weight: 600;
 }
 .menu-icone {
@@ -162,6 +172,62 @@ h1, h2, p, .cartao-cliente, .cartao-titulo, .atencao-cliente, .atencao-texto, .a
 .menu-item[aria-current="page"] .menu-icone { background: var(--vermelho-suave); color: var(--vermelho-suave-texto); }
 .menu-novo .menu-icone { box-shadow: inset 0 0 0 2px var(--vermelho); color: var(--vermelho-texto); }
 .menu-novo[aria-current="page"] .menu-icone { background: var(--vermelho); color: #fff; box-shadow: none; }
+
+/* Barra de "vidro líquido" no celular: flutua, desfoca o que passa atrás e tem
+   uma bolha que escorre de uma aba para a outra. */
+.menu-bolha { display: none; }
+@media (max-width: 1023px) {
+  .menu {
+    left: 12px; right: 12px; bottom: calc(10px + var(--seguro-baixo));
+    max-width: 500px; margin: 0 auto; padding: 5px;
+    border: 1px solid var(--vidro-borda); border-radius: 999px;
+    background: var(--vidro-fundo);
+    -webkit-backdrop-filter: blur(16px) saturate(190%);
+    backdrop-filter: blur(16px) saturate(190%);
+    box-shadow: inset 0 1px 1px var(--vidro-brilho), inset 0 -2px 4px rgba(127, 127, 127, .14), 0 10px 30px rgba(16, 24, 40, .2);
+    touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  }
+  .menu-lista { position: relative; }
+  .menu-item { position: relative; z-index: 1; }
+  .menu-item[aria-current="page"]:not(.menu-novo) .menu-icone { background: transparent; color: var(--vermelho-texto); }
+  .menu-item[aria-current="page"] .menu-icone, .menu-item.sob-a-bolha .menu-icone { animation: pulo .42s ease-out; }
+  .menu-bolha { display: block; position: absolute; top: 0; bottom: 0; left: 0; width: 25%; pointer-events: none; }
+  .menu-bolha::before {
+    content: ''; position: absolute; inset: 0; border-radius: 999px;
+    background: linear-gradient(160deg, var(--vidro-brilho), transparent 45%), var(--bolha-fundo);
+    box-shadow: inset 0 0 0 1px var(--vidro-borda), inset 0 -3px 6px rgba(127, 127, 127, .14), 0 2px 8px rgba(16, 24, 40, .12);
+    transition: transform .25s cubic-bezier(.3, 1.6, .5, 1);
+  }
+  .menu-bolha.pressionada::before { transform: scale(1.12); }
+  /* Embaixo da barra de ação não aparece texto passando */
+  .barra-acao::after {
+    content: ''; position: absolute; left: 0; right: 0; top: 100%; pointer-events: none;
+    height: calc(var(--menu-altura) + var(--seguro-baixo)); background: var(--superficie);
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .menu { background: var(--superficie); }
+}
+@keyframes pulo { 0% { transform: scale(1); } 45% { transform: scale(1.22); } 100% { transform: scale(1); } }
+
+/* Senha errada */
+@keyframes tremer {
+  0%, 100% { transform: translateX(0); } 15% { transform: translateX(-13px); } 30% { transform: translateX(11px); }
+  45% { transform: translateX(-8px); } 60% { transform: translateX(6px); } 75% { transform: translateX(-3px); }
+}
+.tremer { animation: tremer .5s ease-in-out; }
+
+/* Botão que vira check: pagou ou agendou */
+button.botao.virou-check { /* "button" para vencer a cor de botão tocado */
+  width: 56px !important; min-height: 56px; padding: 0; gap: 0; border-radius: 28px;
+  margin-left: auto; margin-right: auto; pointer-events: none;
+  background: #1B7F45; border-color: #1B7F45; color: #fff;
+  transition: width .32s cubic-bezier(.5, 0, .2, 1), border-radius .32s, background-color .25s, border-color .25s;
+}
+.virou-check .icone { width: 32px; height: 32px; stroke-width: 3; }
+.virou-check .icone path { stroke-dasharray: 21; stroke-dashoffset: 21; animation: desenhar .35s .3s ease-out forwards; }
+@keyframes desenhar { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .virou-check .icone path { stroke-dashoffset: 0; } }
 
 /* A tela do cliente e as de acesso não têm o menu */
 body[data-tela="cliente"] .menu, body[data-tela="entrar"] .menu { display: none; }
@@ -699,6 +765,9 @@ details[open] > .bloco-resumo::after { content: "−"; }
 .marcar-destaque { align-items: flex-start; padding: 12px; margin: 0 0 14px; border-radius: 12px; background: var(--azul-suave); color: var(--azul-texto); }
 .marcar-detalhe { display: block; font-weight: 500; font-size: .95rem; }
 .erro-form { margin: 0 0 12px; }
+.tela-entrar form .botao-principal { transition: background-color .25s, color .25s; }
+.tela-entrar form .botao-principal:disabled:not(.ocupado) { background: var(--borda); color: var(--texto-2); box-shadow: none; opacity: 1; }
+.tela-entrar form .botao-principal.ocupado:disabled { opacity: .85; cursor: progress; }
 .codigo {
   font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 2rem; font-weight: 800; letter-spacing: .08em;
   text-align: center; padding: 18px 8px; margin-bottom: 14px; border: 2px dashed var(--borda-forte); border-radius: 14px;

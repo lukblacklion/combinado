@@ -203,6 +203,18 @@
     return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   }
 
+  // iPhone ou iPad (o iPad novo se apresenta como computador).
+  function ehIphone() {
+    const n = window.navigator;
+    return /iPhone|iPad|iPod/.test(n.userAgent) || (n.platform === 'MacIntel' && n.maxTouchPoints > 1);
+  }
+
+  // Aberto pelo ícone da tela inicial.
+  function abertoPeloIcone() {
+    return window.navigator.standalone === true ||
+      !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+  }
+
   function copiar(obj) { return JSON.parse(JSON.stringify(obj)); }
 
   function plural(n, um, varios) { return n + ' ' + (n === 1 ? um : varios); }
@@ -238,6 +250,7 @@
     diaEHora: diaEHora, dataLonga: dataLonga, mesEAno: mesEAno, paraCampoData: paraCampoData,
     soDigitos: soDigitos, telefoneValido: telefoneValido, formatarTelefone: formatarTelefone,
     telefoneWhats: telefoneWhats, telefoneNacional: telefoneNacional,
+    ehIphone: ehIphone, abertoPeloIcone: abertoPeloIcone,
     novoId: novoId, copiar: copiar, plural: plural, primeiroNome: primeiroNome, normalizar: normalizar
   };
 })();

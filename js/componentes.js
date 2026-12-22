@@ -198,14 +198,23 @@
       const quando = new Date(p[0], p[1] - 1, p[2], hm[0], hm[1] || 0, 0, 0);
       if (isNaN(quando)) { erro.textContent = 'Não entendi a data. Escolha de novo no calendário.'; return; }
       const id = servico.id;
-      if (!D.marcarDia(id, quando.toISOString())) { erro.textContent = 'Não deu para marcar. Feche e tente de novo.'; return; }
-      window.App.fecharFolha();
-      const atualizado = D.buscar(id);
-      Comp.folhaMensagem(atualizado, 'dia', {
-        titulo: 'Avisar ' + U.primeiroNome(atualizado.cliente.nome) + '?',
-        introducao: 'Dia marcado: ' + U.diaEHora(atualizado.dataMarcada) + '.'
+      window.App.comCheck(salvar, function () {
+        const ok = D.marcarDia(id, quando.toISOString());
+        if (!ok) erro.textContent = 'Não deu para marcar. Feche e tente de novo.';
+        return ok;
+      }, function () {
+        const atualizado = D.buscar(id);
+        if (!atualizado || !atualizado.dataMarcada) return;
+        // Se a pessoa fechou a janela durante o check, não abre outra.
+        if (salvar.isConnected && document.getElementById('folha').open) {
+          window.App.fecharFolha();
+          Comp.folhaMensagem(atualizado, 'dia', {
+            titulo: 'Avisar ' + U.primeiroNome(atualizado.cliente.nome) + '?',
+            introducao: 'Dia marcado: ' + U.diaEHora(atualizado.dataMarcada) + '.'
+          });
+        }
+        window.App.avisar('Dia marcado para ' + U.diaEHora(atualizado.dataMarcada) + '.', { desfazer: true });
       });
-      window.App.avisar('Dia marcado para ' + U.diaEHora(atualizado.dataMarcada) + '.', { desfazer: true });
     } }, ic('calendario'), 'Salvar dia');
 
     window.App.abrirFolha(servico.dataMarcada ? 'Mudar o dia' : 'Marcar o dia', h('div', { class: 'folha-dia' },

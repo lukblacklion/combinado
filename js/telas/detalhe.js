@@ -32,12 +32,12 @@
     }
   }
 
-  function marcarPago(s) {
+  function marcarPago(s, botaoTocado) {
     const valor = D.total(s);
-    if (D.marcarPago(s.id)) {
+    window.App.comCheck(botaoTocado, function () { return D.marcarPago(s.id); }, function () {
       travar(s.id);
       window.App.avisar('Pagamento de ' + U.dinheiro(valor) + ' recebido.', { desfazer: true });
-    }
+    });
   }
 
   function voltarEtapa(s) {
@@ -94,7 +94,7 @@
     }
 
     if (s.etapa === 'feito') {
-      return { principal: botao('Recebi o pagamento', 'dinheiro', function () { marcarPago(s); }),
+      return { principal: botao('Recebi o pagamento', 'dinheiro', function (el) { marcarPago(s, el); }),
         outras: [botao('Cobrar no WhatsApp', 'whats', mensagem(s, 'cobrar'))] };
     }
 
@@ -213,7 +213,7 @@
       h('div', { class: 'empurra' }),
       h('div', { class: 'barra-acao' },
         h('button', { class: 'botao botao-principal', type: 'button', 'data-teste': 'acao-principal',
-          onclick: function () { if (!travado(s.id)) a.principal.onclick(); } },
+          onclick: function (ev) { if (!travado(s.id)) a.principal.onclick(ev.currentTarget); } },
           ic(a.principal.icone), a.principal.rotulo)));
   };
 
