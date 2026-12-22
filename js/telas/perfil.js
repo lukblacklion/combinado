@@ -40,7 +40,7 @@
 
     return h('section', { class: 'secao', 'aria-labelledby': 'titulo-dados' },
       h('h2', { class: 'secao-titulo', id: 'titulo-dados' }, 'Seus dados'),
-      h('p', { class: 'texto-explica' }, 'Aparecem nas mensagens do WhatsApp e na tela do cliente.'),
+      h('p', { class: 'texto-explica' }, 'Aparecem nas mensagens do WhatsApp.'),
       campo('nome', 'Seu nome', { atributos: { maxlength: D.LIMITE.nome, autocomplete: 'name', autocapitalize: 'words', placeholder: 'Ex.: João da Silva' } }),
       campo('telefone', 'Seu telefone', { tipo: 'tel', atributos: { maxlength: D.LIMITE.telefone, autocomplete: 'tel', inputmode: 'tel', placeholder: '(11) 98888-7777' } }),
       campo('pix', 'Sua chave Pix', { dica: 'Vai junto na mensagem de cobrança.',

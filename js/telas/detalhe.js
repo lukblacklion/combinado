@@ -40,6 +40,23 @@
     });
   }
 
+  // O cliente respondeu pedindo outra coisa: anota para revisar o orçamento.
+  function anotarMudanca(s) {
+    const campo = C.campo({ id: 'pedido-mudanca', rotulo: 'O que o cliente pediu?', multilinha: true,
+      atributos: { maxlength: D.LIMITE.texto, rows: '4', placeholder: 'Ex.: quer mais uma tomada na sala', autofocus: true } });
+    const entrada = campo.querySelector('textarea');
+    entrada.addEventListener('input', function () { C.mostrarErro(campo, ''); });
+    window.App.abrirFolha('Cliente pediu mudança', h('form', { novalidate: true, onsubmit: function (ev) {
+      ev.preventDefault();
+      if (!entrada.value.trim()) { C.mostrarErro(campo, 'Escreva o que precisa mudar.'); entrada.focus(); return; }
+      const texto = entrada.value;
+      window.App.fecharFolha();
+      if (D.pedirMudanca(s.id, texto)) window.App.avisar('Anotado. Agora é revisar o orçamento.', { desfazer: true });
+    } },
+      campo,
+      h('button', { class: 'botao botao-principal botao-bloco', type: 'submit' }, ic('check'), 'Anotar pedido')));
+  }
+
   function voltarEtapa(s) {
     if (D.voltarEtapa(s.id)) {
       window.App.avisar('Voltou para “' + D.NOME_ETAPA[D.buscar(s.id).etapa] + '”.', { desfazer: true });
@@ -72,18 +89,18 @@
 
   function acoes(s) {
     const botao = function (rotulo, icone, onclick) { return { rotulo: rotulo, icone: icone, onclick: onclick }; };
-    const verCliente = botao('Ver como o cliente vê', 'olho', function () { window.App.ir(caminho('cliente', s)); });
 
     if (s.etapa === 'orcamento') {
       const aprovou = botao('Cliente aprovou', 'check', function () { aprovar(s); });
+      const pediu = botao('Cliente pediu mudança', 'mudanca', function () { anotarMudanca(s); });
       if (s.mudanca) {
         return { principal: botao('Revisar orçamento', 'editar', function () { window.App.ir(caminho('editar', s)); }),
-          outras: [aprovou, verCliente] };
+          outras: [aprovou] };
       }
       if (!s.enviadoEm) {
-        return { principal: botao('Enviar orçamento', 'whats', mensagem(s, 'orcamento')), outras: [aprovou, verCliente] };
+        return { principal: botao('Enviar orçamento', 'whats', mensagem(s, 'orcamento')), outras: [aprovou, pediu] };
       }
-      return { principal: aprovou, outras: [botao('Chamar de novo', 'whats', mensagem(s, 'chamar')), verCliente] };
+      return { principal: aprovou, outras: [botao('Chamar de novo', 'whats', mensagem(s, 'chamar')), pediu] };
     }
 
     if (s.etapa === 'aprovado') {

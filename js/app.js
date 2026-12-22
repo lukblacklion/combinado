@@ -14,7 +14,7 @@
 
   const TITULOS = {
     hoje: 'Hoje', novo: 'Novo orçamento', servicos: 'Serviços', servico: 'Serviço',
-    editar: 'Editar orçamento', cliente: 'Visão do cliente', perfil: 'Perfil', entrar: 'Entrar'
+    editar: 'Editar orçamento', perfil: 'Perfil', entrar: 'Entrar'
   };
 
   const telaLarga = window.matchMedia('(min-width: 1024px)');
@@ -247,8 +247,6 @@
       const anterior = App.rotaAtual && App.rotaAtual.nome;
       App.veioDaLista = rota.nome === 'servico' && (anterior === 'hoje' || anterior === 'servicos');
     }
-    // A tela do cliente não deve mostrar avisos antigos do eletricista.
-    if (mudouDeTela && rota.nome === 'cliente') App.fecharAviso();
     App.rotaAtual = rota;
     if (rota.nome === 'hoje' || rota.nome === 'servicos') App.ultimaLista = rota.nome;
 

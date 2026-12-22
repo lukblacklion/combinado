@@ -457,7 +457,7 @@
     if (s.historico.length > 50) s.historico.shift();
   }
 
-  function aprovar(id, peloCliente) {
+  function aprovar(id) {
     return mudar('Aprovado', function () {
       const s = buscar(id);
       if (!s || s.etapa !== 'orcamento') return false;
@@ -466,7 +466,7 @@
       if (!s.enviadoEm) s.enviadoEm = s.aprovadoEm;
       s.mudanca = null;
       s.novaAprovacao = false;
-      registrar(s, peloCliente ? 'Cliente aprovou pelo link (simulação)' : 'Cliente aprovou');
+      registrar(s, 'Cliente aprovou');
     });
   }
 

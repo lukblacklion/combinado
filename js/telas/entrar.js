@@ -41,7 +41,7 @@
     const filhos = Array.prototype.slice.call(arguments, 2);
     return h('section', { class: 'tela tela-entrar' },
       h('div', { class: 'entrar-marca' },
-        h('span', { class: 'cliente-avatar', 'aria-hidden': 'true' }, ic('raio')),
+        h('span', { class: 'entrar-simbolo', 'aria-hidden': 'true' }, ic('raio')),
         h('span', null, 'Combinado')),
       h('h1', { class: 'titulo-tela' }, titulo),
       texto ? h('p', { class: 'texto-explica' }, texto) : null,
