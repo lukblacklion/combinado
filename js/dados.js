@@ -3,6 +3,7 @@
 (function () {
   'use strict';
   const U = window.Util;
+  const T = window.Trabalhos;
 
   // Antes do login tudo ficava nesta chave. Agora cada conta tem a sua.
   const CHAVE_ANTIGA = 'combinado:dados:v1';
@@ -23,15 +24,24 @@
   /* ---------- Estado inicial e exemplos ---------- */
 
   // Os atalhos vêm sem preço: quem coloca os valores é a pessoa.
-  function tabelaPadrao() {
-    return ['Tomada nova', 'Ponto de luz', 'Chuveiro', 'Disjuntor', 'Visita técnica']
-      .map(function (nome) { return { id: U.novoId(), nome: nome, preco: 0 }; });
+  function tabelaPadrao(trabalho) {
+    return T.buscar(trabalho).atalhos.map(function (a) { return { id: U.novoId(), nome: a[0], preco: 0 }; });
   }
 
-  function estadoVazio() {
+  // Troca o trabalho. Os atalhos só são trocados se a pessoa nunca mexeu neles.
+  function aplicarTrabalho(perfil, trabalho) {
+    const atalhos = T.buscar(perfil.trabalho).atalhos;
+    const intacta = perfil.tabela.length === atalhos.length &&
+      perfil.tabela.every(function (t, n) { return !t.preco && t.nome === atalhos[n][0]; });
+    perfil.trabalho = T.buscar(trabalho).id;
+    if (intacta) perfil.tabela = tabelaPadrao(perfil.trabalho);
+    return intacta;
+  }
+
+  function estadoVazio(trabalho) {
     return {
       versao: 1,
-      perfil: { nome: '', telefone: '', pix: '', tabela: tabelaPadrao() },
+      perfil: { nome: '', telefone: '', pix: '', trabalho: T.buscar(trabalho).id, tabela: tabelaPadrao(trabalho) },
       servicos: [],
       rascunho: null,
       edicao: null,
@@ -72,7 +82,7 @@
     amanha.setDate(amanha.getDate() + 1);
     amanha.setHours(8, 0, 0, 0);
 
-    return [
+    const lista = [
       servicoBase({
         titulo: 'Troca de chuveiro e disjuntor',
         cliente: { nome: 'Dona Marta Ribeiro', telefone: '11900000101' },
@@ -116,6 +126,23 @@
           { em: mesesAtras(7), texto: 'Pagamento recebido' }]
       })
     ];
+    trocarItensDosExemplos(lista, T.buscar(estado.perfil.trabalho));
+    return lista;
+  }
+
+  // Os mesmos 5 clientes, com os serviços do trabalho escolhido.
+  function trocarItensDosExemplos(lista, trabalho) {
+    if (trabalho.id === 'eletricista') return;
+    // Para cada cliente: [número do atalho, quantidade].
+    [[[0, 1], [1, 1]], [[1, 2]], [[2, 1], [0, 1]], [[1, 1], [3, 1]], [[3, 2], [2, 1]]].forEach(function (itens, n) {
+      lista[n].itens = itens.map(function (i) {
+        const atalho = trabalho.atalhos[i[0]];
+        const porMetro = atalho[0].indexOf('(m²)') >= 0; // uma parede tem vários metros
+        return item(atalho[0], porMetro ? i[1] * 20 : i[1], atalho[1]);
+      });
+      lista[n].titulo = tituloSugerido(lista[n].itens);
+    });
+    lista[1].mudanca.texto = 'Consegue fazer um preço melhor se eu fechar hoje?';
   }
 
   /* ---------- Limpeza (dados importados ou antigos) ---------- */
@@ -188,8 +215,8 @@
     return limpo;
   }
 
-  function limparTabela(lista) {
-    if (!Array.isArray(lista)) return tabelaPadrao();
+  function limparTabela(lista, trabalho) {
+    if (!Array.isArray(lista)) return tabelaPadrao(trabalho);
     return lista.slice(0, 40).map(function (t) {
       if (!t || typeof t !== 'object') return null;
       const nome = texto(t.nome, LIMITE.descricao);
@@ -199,13 +226,13 @@
   }
 
   function limparEstado(bruto) {
-    const e = estadoVazio();
     if (!bruto || typeof bruto !== 'object') return null;
     const p = bruto.perfil && typeof bruto.perfil === 'object' ? bruto.perfil : {};
+    const e = estadoVazio(p.trabalho);
     e.perfil.nome = texto(p.nome, LIMITE.nome);
     e.perfil.telefone = texto(p.telefone, LIMITE.telefone);
     e.perfil.pix = texto(p.pix, LIMITE.pix);
-    e.perfil.tabela = limparTabela(p.tabela);
+    e.perfil.tabela = limparTabela(p.tabela, e.perfil.trabalho);
     e.servicos = Array.isArray(bruto.servicos) ? bruto.servicos.map(limparServico).filter(Boolean) : [];
     const idsUsados = {};
     e.servicos.forEach(function (s) { s.id = idSeguro(s.id, idsUsados); });
@@ -290,9 +317,10 @@
   }
 
   // Passa esses dados para a conta. O original fica guardado, sem ser apagado.
-  function trazerDadosAntigos(contaId) {
+  function trazerDadosAntigos(contaId, trabalho) {
     const antigo = dadosAntigos();
     if (!antigo) return false;
+    aplicarTrabalho(antigo.perfil, trabalho);
     try {
       const original = localStorage.getItem(CHAVE_ANTIGA);
       localStorage.setItem(chaveDaConta(contaId), JSON.stringify(antigo));
@@ -352,6 +380,10 @@
   function marcaDesfazer() { return ultimoDesfazer; }
 
   /* ---------- Consultas ---------- */
+
+  function conviteDeVolta() {
+    return T.buscar(estado.perfil.trabalho).revisao ? 'Oferecer revisão' : 'Chamar de volta';
+  }
 
   function buscar(id) {
     return estado.servicos.find(function (s) { return s.id === id; }) || null;
@@ -414,8 +446,9 @@
     if (s.etapa === 'pago') {
       const base = maisRecente(s.pagoEm, s.revisaoEm);
       if (base && U.mesesDesde(base) >= 6) {
-        return { tipo: 'revisao', ordem: 5, icone: 'ferramenta', botao: 'Oferecer revisão', mensagem: 'revisao',
-          texto: 'Pago há ' + U.plural(U.mesesDesde(s.pagoEm), 'mês', 'meses') + '. Bom momento para uma revisão' };
+        return { tipo: 'revisao', ordem: 5, icone: 'ferramenta', botao: conviteDeVolta(), mensagem: 'revisao',
+          texto: 'Pago há ' + U.plural(U.mesesDesde(s.pagoEm), 'mês', 'meses') + '. Bom momento para ' +
+            (T.buscar(estado.perfil.trabalho).revisao ? 'uma revisão' : 'chamar de volta') };
       }
     }
     return null;
@@ -529,7 +562,7 @@
   const CAMPO_MENSAGEM = { orcamento: 'enviadoEm', chamar: 'lembreteEm', dia: 'avisoDiaEm', cobrar: 'cobradoEm', revisao: 'revisaoEm' };
   const TEXTO_MENSAGEM = {
     orcamento: 'Orçamento enviado pelo WhatsApp', chamar: 'Chamado de novo pelo WhatsApp',
-    dia: 'Dia avisado pelo WhatsApp', cobrar: 'Cobrado pelo WhatsApp', revisao: 'Revisão oferecida pelo WhatsApp'
+    dia: 'Dia avisado pelo WhatsApp', cobrar: 'Cobrado pelo WhatsApp', revisao: 'Convite para voltar enviado pelo WhatsApp'
   };
 
   // Anota que a mensagem foi aberta no WhatsApp (para o "Hoje" saber).
@@ -690,8 +723,20 @@
   }
 
   function salvarTabela(tabela) {
-    estado.perfil.tabela = limparTabela(tabela);
+    estado.perfil.tabela = limparTabela(tabela, estado.perfil.trabalho);
     salvar(true);
+  }
+
+  // Devolve true se os atalhos também foram trocados.
+  function mudarTrabalho(trabalho) {
+    const trocou = aplicarTrabalho(estado.perfil, trabalho);
+    salvar(true);
+    return trocou;
+  }
+
+  // Guarda a escolha feita ao criar a conta.
+  function iniciarConta(contaId, trabalho) {
+    try { localStorage.setItem(chaveDaConta(contaId), JSON.stringify(estadoVazio(trabalho))); } catch (e) { /* fica o padrão */ }
   }
 
   function mudarTema(tema) {
@@ -703,7 +748,7 @@
 
   function exportar() {
     return JSON.stringify({
-      app: 'Combinado', versao: 1, exportadoEm: U.agoraISO(),
+      app: 'Recebo', versao: 1, exportadoEm: U.agoraISO(),
       perfil: estado.perfil, servicos: estado.servicos, tema: estado.tema
     }, null, 2);
   }
@@ -711,10 +756,10 @@
   function lerCopia(textoArquivo) {
     let bruto;
     try { bruto = JSON.parse(textoArquivo); } catch (e) {
-      return { erro: 'Este arquivo não é uma cópia do Combinado. Escolha o arquivo .json que você baixou pelo app.' };
+      return { erro: 'Este arquivo não é uma cópia do Recebo. Escolha o arquivo .json que você baixou pelo app.' };
     }
-    if (!bruto || typeof bruto !== 'object' || bruto.app !== 'Combinado' || !Array.isArray(bruto.servicos)) {
-      return { erro: 'Este arquivo não é uma cópia do Combinado. Escolha o arquivo .json que você baixou pelo app.' };
+    if (!bruto || typeof bruto !== 'object' || ['Recebo', 'Combinado'].indexOf(bruto.app) < 0 || !Array.isArray(bruto.servicos)) {
+      return { erro: 'Este arquivo não é uma cópia do Recebo. Escolha o arquivo .json que você baixou pelo app.' };
     }
     const novo = limparEstado(bruto);
     if (!novo) return { erro: 'Não consegui ler a cópia. O arquivo pode estar danificado.' };
@@ -740,7 +785,7 @@
     get avisoDadosQuebrados() { return avisoDadosQuebrados; },
     fecharAvisoDadosQuebrados: function () { avisoDadosQuebrados = false; },
     carregar: carregar, semConta: semConta, salvar: salvar, aoMudar: aoMudar,
-    dadosAntigos: dadosAntigos, trazerDadosAntigos: trazerDadosAntigos, carregarExemplos: carregarExemplos,
+    dadosAntigos: dadosAntigos, trazerDadosAntigos: trazerDadosAntigos, iniciarConta: iniciarConta, mudarTrabalho: mudarTrabalho, conviteDeVolta: conviteDeVolta, carregarExemplos: carregarExemplos,
     desfazer: desfazer, podeDesfazer: podeDesfazer, marcaDesfazer: marcaDesfazer,
     buscar: buscar, total: total, faltaReceber: faltaReceber, aFazer: aFazer, temExemplos: temExemplos,
     atencao: atencao, listaAtencao: listaAtencao, situacao: situacao,

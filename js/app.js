@@ -68,8 +68,8 @@
     U.limpar(nav);
     indiceBolha = -1;
     nav.appendChild(h('div', { class: 'marca', 'aria-hidden': 'true' },
-      h('span', { class: 'marca-simbolo' }, window.icone('raio')),
-      h('span', { class: 'marca-nome' }, 'Combinado')));
+      h('span', { class: 'marca-simbolo' }, window.icone('marca')),
+      h('span', { class: 'marca-nome' }, 'Recebo')));
     const lista = h('ul', { class: 'menu-lista' },
       h('li', { class: 'menu-bolha', 'aria-hidden': 'true' }));
     MENU.forEach(function (m) {
@@ -253,7 +253,7 @@
     aplicarTema();
     marcarMenu(rota.nome);
     document.body.setAttribute('data-tela', rota.nome);
-    document.title = TITULOS[rota.nome] + ' · Combinado';
+    document.title = TITULOS[rota.nome] + ' · Recebo';
 
     const main = document.getElementById('conteudo');
     U.limpar(main);

@@ -255,7 +255,7 @@
     function criarLinha(item) {
       const idBase = 'item-' + item.id;
       const desc = h('input', { class: 'entrada', id: idBase + '-desc', type: 'text', value: item.descricao,
-        maxlength: D.LIMITE.descricao, placeholder: 'Ex.: Trocar fiação da sala', autocomplete: 'off', autocapitalize: 'sentences' });
+        maxlength: D.LIMITE.descricao, placeholder: 'Ex.: ' + window.Trabalhos.buscar(D.estado.perfil.trabalho).atalhos[0][0], autocomplete: 'off', autocapitalize: 'sentences' });
       const qtd = h('input', { id: idBase + '-qtd', type: 'text', inputmode: 'numeric', value: String(item.qtd || ''),
         maxlength: 3, 'aria-label': 'Quantidade', autocomplete: 'off' });
       const preco = h('input', { class: 'entrada', id: idBase + '-preco', type: 'text', inputmode: 'decimal', value: item.precoTexto,

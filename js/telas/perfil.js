@@ -38,9 +38,17 @@
       return c;
     }
 
+    const trabalho = C.campo({ id: 'perfil-trabalho', rotulo: 'Seu trabalho', valor: perfil.trabalho, opcoes: window.Trabalhos.lista });
+    trabalho.querySelector('select').addEventListener('change', function (ev) {
+      const trocou = D.mudarTrabalho(ev.target.value);
+      window.App.render();
+      window.App.avisar(trocou ? 'Atalhos trocados. Agora coloque os seus preços.' : 'Trabalho trocado. Sua tabela de preços continua como estava.');
+    });
+
     return h('section', { class: 'secao', 'aria-labelledby': 'titulo-dados' },
       h('h2', { class: 'secao-titulo', id: 'titulo-dados' }, 'Seus dados'),
       h('p', { class: 'texto-explica' }, 'Aparecem nas mensagens do WhatsApp.'),
+      trabalho,
       campo('nome', 'Seu nome', { atributos: { maxlength: D.LIMITE.nome, autocomplete: 'name', autocapitalize: 'words', placeholder: 'Ex.: João da Silva' } }),
       campo('telefone', 'Seu telefone', { tipo: 'tel', atributos: { maxlength: D.LIMITE.telefone, autocomplete: 'tel', inputmode: 'tel', placeholder: '(11) 98888-7777' } }),
       campo('pix', 'Sua chave Pix', { dica: 'Vai junto na mensagem de cobrança.',
@@ -83,7 +91,7 @@
 
     function linha(l, indice) {
       const nome = h('input', { class: 'entrada', type: 'text', id: 'preco-nome-' + l.id, value: l.nome,
-        maxlength: D.LIMITE.descricao, placeholder: 'Ex.: Tomada dupla', autocomplete: 'off', autocapitalize: 'sentences' });
+        maxlength: D.LIMITE.descricao, placeholder: 'Ex.: ' + window.Trabalhos.buscar(D.estado.perfil.trabalho).atalhos[0][0], autocomplete: 'off', autocapitalize: 'sentences' });
       const preco = h('input', { class: 'entrada', type: 'text', id: 'preco-valor-' + l.id, value: l.precoTexto,
         inputmode: 'decimal', maxlength: 14, placeholder: '0,00', autocomplete: 'off' });
       const erro = h('p', { class: 'erro', 'aria-live': 'polite' });
@@ -162,7 +170,7 @@
   /* ---------- Cópia de segurança ---------- */
 
   function baixarCopia() {
-    const nome = 'combinado-copia-' + U.paraCampoData(U.agora()) + '.json';
+    const nome = 'recebo-copia-' + U.paraCampoData(U.agora()) + '.json';
     const texto = D.exportar();
     // No iPhone, o menu de compartilhar é o jeito mais seguro de salvar um arquivo.
     if (U.ehIphone() && window.navigator.canShare && window.File) {
@@ -193,7 +201,7 @@
   function restaurar(arquivo, erro) {
     erro.textContent = '';
     if (!arquivo) return;
-    if (arquivo.size > 5 * 1024 * 1024) { erro.textContent = 'Arquivo grande demais para ser uma cópia do Combinado. Escolha outro.'; return; }
+    if (arquivo.size > 5 * 1024 * 1024) { erro.textContent = 'Arquivo grande demais para ser uma cópia do Recebo. Escolha outro.'; return; }
     const leitor = new FileReader();
     leitor.onerror = function () { erro.textContent = 'Não consegui abrir o arquivo. Tente escolher de novo.'; };
     leitor.onload = function () {

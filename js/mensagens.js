@@ -8,14 +8,18 @@
     orcamento: 'Enviar orçamento',
     chamar: 'Chamar de novo',
     dia: 'Avisar o dia marcado',
-    cobrar: 'Cobrar',
-    revisao: 'Oferecer revisão'
+    cobrar: 'Cobrar'
   };
+
+  function titulo(tipo) {
+    return tipo === 'revisao' ? window.Dados.conviteDeVolta() : TITULOS[tipo];
+  }
 
   function saudacao(s, perfil) {
     const cliente = U.primeiroNome(s.cliente.nome);
-    const eu = perfil.nome ? 'Aqui é ' + U.primeiroNome(perfil.nome) + ', o eletricista.' : 'Aqui é o eletricista.';
-    return 'Olá' + (cliente ? ', ' + cliente : '') + '! ' + eu;
+    const quem = [U.primeiroNome(perfil.nome), window.Trabalhos.buscar(perfil.trabalho).quem].filter(Boolean);
+    const eu = quem.length ? ' Aqui é ' + quem.join(', ') + '.' : '';
+    return 'Olá' + (cliente ? ', ' + cliente : '') + '!' + eu;
   }
 
   function listaItens(s) {
@@ -59,7 +63,7 @@
       const quando = s.pagoEm ? ' em ' + U.mesEAno(s.pagoEm) : '';
       return [saudacao(s, perfil), '',
         'Fiz o serviço de *' + s.titulo + '* para você' + quando + '.',
-        'Já faz um tempo: que tal uma revisão rápida na parte elétrica, para garantir que está tudo seguro?',
+        window.Trabalhos.buscar(perfil.trabalho).revisao || 'Já faz um tempo: se precisar de algo de novo, é só chamar.',
         'Se quiser, combinamos um dia.'].join('\n');
     }
   };
@@ -76,5 +80,5 @@
     return 'https://wa.me/' + numero + '?text=' + encodeURIComponent(mensagem);
   }
 
-  window.Mensagens = { TITULOS: TITULOS, texto: texto, link: link };
+  window.Mensagens = { titulo: titulo, texto: texto, link: link };
 })();

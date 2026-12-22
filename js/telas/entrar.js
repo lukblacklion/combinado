@@ -35,14 +35,14 @@
       atributos: { autocomplete: 'username', maxlength: A.USUARIO_MAXIMO, autocapitalize: 'off', spellcheck: 'false' } });
   }
 
-  const valor = function (campo) { return campo.querySelector('input').value; };
+  const valor = function (campo) { return campo.querySelector('.entrada').value; };
 
   function moldura(titulo, texto) {
     const filhos = Array.prototype.slice.call(arguments, 2);
     return h('section', { class: 'tela tela-entrar' },
       h('div', { class: 'entrar-marca' },
-        h('span', { class: 'entrar-simbolo', 'aria-hidden': 'true' }, ic('raio')),
-        h('span', null, 'Combinado')),
+        h('span', { class: 'entrar-simbolo', 'aria-hidden': 'true' }, ic('marca')),
+        h('span', null, 'Recebo')),
       h('h1', { class: 'titulo-tela' }, titulo),
       texto ? h('p', { class: 'texto-explica' }, texto) : null,
       filhos);
@@ -90,7 +90,7 @@
     } }, campos, erro, botao);
     function atualizar() {
       if (ocupado) return;
-      botao.disabled = !Array.from(form.querySelectorAll('input:not([type="checkbox"])')).every(preenchido);
+      botao.disabled = !Array.from(form.querySelectorAll('input:not([type="checkbox"]), select')).every(preenchido);
     }
     form.addEventListener('input', function () { erro.textContent = ''; atualizar(); });
     form.addEventListener('change', atualizar);
@@ -121,6 +121,8 @@
   /* ---------- Criar conta ---------- */
 
   function telaCriar() {
+    const trabalho = C.campo({ id: 'conta-trabalho', rotulo: 'Qual é o seu trabalho?',
+      opcoes: [{ id: '', nome: 'Toque para escolher' }].concat(window.Trabalhos.lista) });
     const usuario = campoUsuario('Pode ser seu primeiro nome ou seu celular.');
     const senha = campoSenha('conta-senha', 'Senha', 'new-password', 'Pelo menos ' + A.SENHA_MINIMA + ' letras ou números.');
     const repetir = campoSenha('conta-repetir', 'Repita a senha', 'new-password');
@@ -135,18 +137,20 @@
     return moldura('Criar conta', 'Sua conta começa vazia, pronta para os seus clientes.',
       avisoIphone(),
       formulario('Criar conta', async function (erro, tremer) {
+        C.mostrarErro(trabalho, valor(trabalho) ? '' : 'Escolha o seu trabalho.');
         C.mostrarErro(usuario, A.problemaNoUsuario(valor(usuario)));
         C.mostrarErro(senha, A.problemaNaSenha(valor(senha)));
         C.mostrarErro(repetir, valor(repetir) !== valor(senha) ? 'As duas senhas estão diferentes. Digite de novo.' : '');
-        const primeiro = [usuario, senha, repetir].find(function (c) { return c.querySelector('[aria-invalid="true"]'); });
-        if (primeiro) { primeiro.querySelector('input').focus(); if (primeiro !== usuario) tremer(); return; }
+        const primeiro = [trabalho, usuario, senha, repetir].find(function (c) { return c.querySelector('[aria-invalid="true"]'); });
+        if (primeiro) { primeiro.querySelector('.entrada').focus(); if (primeiro === senha || primeiro === repetir) tremer(); return; }
         const r = await A.criar(valor(usuario), valor(senha));
         if (r.erro) { erro.textContent = r.erro; return; }
-        if (trazer && trazer.checked) D.trazerDadosAntigos(r.conta.id);
+        if (trazer && trazer.checked) D.trazerDadosAntigos(r.conta.id, valor(trabalho));
+        else D.iniciarConta(r.conta.id, valor(trabalho));
         pendente = r;
         window.App.render();
         window.scrollTo(0, 0);
-      }, [usuario, senha, repetir, mostrarSenhas([senha, repetir]), blocoAntigos]),
+      }, [trabalho, usuario, senha, repetir, mostrarSenhas([senha, repetir]), blocoAntigos]),
       A.existeAlguma() ? h('div', { class: 'acoes-coluna' },
         h('a', { class: 'botao botao-texto botao-bloco', href: '#/entrar' }, 'Já tenho conta')) : null,
       notaAparelho());

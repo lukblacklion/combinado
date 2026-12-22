@@ -1,7 +1,7 @@
 {
-  "name": "Combinado",
-  "short_name": "Combinado",
-  "description": "Orçamentos, serviços e cobranças do eletricista.",
+  "name": "Recebo",
+  "short_name": "Recebo",
+  "description": "Orçamentos, serviços e cobranças de quem trabalha por conta própria.",
   "lang": "pt-BR",
   "id": "./",
   "start_url": "./",

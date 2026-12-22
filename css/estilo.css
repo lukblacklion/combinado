@@ -1,4 +1,4 @@
-/* Combinado: visual do app.
+/* Recebo: visual do app.
    Cores em variáveis: mude aqui e o app todo acompanha.
    Contrastes conferidos para leitura fácil (padrão WCAG AA). */
 
@@ -375,6 +375,11 @@ body[data-tela="entrar"] .conteudo { padding-bottom: 40px; }
 .entrada:focus { border-color: var(--foco); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--foco) 25%, transparent); }
 .entrada[aria-invalid="true"] { border-color: var(--vermelho-texto); }
 textarea.entrada { resize: vertical; min-height: 120px; }
+select.entrada {
+  appearance: none; -webkit-appearance: none; padding-right: 44px;
+  background-image: linear-gradient(45deg, transparent 50%, var(--texto-2) 50%), linear-gradient(-45deg, transparent 50%, var(--texto-2) 50%);
+  background-position: right 22px center, right 15px center; background-size: 7px 7px; background-repeat: no-repeat;
+}
 .entrada::placeholder { color: var(--texto-2); opacity: .75; }
 .erro { color: var(--vermelho-texto); font-size: .95rem; font-weight: 600; margin-top: 6px; }
 .erro:empty { display: none; }
@@ -737,7 +742,7 @@ details[open] > .bloco-resumo::after { content: "−"; }
   display: grid; place-items: center; width: 52px; height: 52px; border-radius: 14px; flex: none;
   background: var(--vermelho); color: #fff;
 }
-.entrar-simbolo .icone { fill: currentColor; stroke: none; width: 28px; height: 28px; }
+.entrar-simbolo .icone { fill: none; stroke: currentColor; stroke-width: 3.8; width: 34px; height: 34px; }
 .entrar-marca { display: flex; align-items: center; gap: 12px; margin: 8px 0 24px; font-size: 1.4rem; font-weight: 850; letter-spacing: -.02em; }
 .tela-entrar .titulo-tela { margin-bottom: 14px; }
 .marcar { display: flex; align-items: center; gap: 12px; min-height: 48px; margin: -6px 0 12px; font-weight: 650; cursor: pointer; }
@@ -796,7 +801,7 @@ details[open] > .bloco-resumo::after { content: "−"; }
     display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px;
     background: var(--vermelho); color: #fff;
   }
-  .marca-simbolo .icone { fill: currentColor; stroke: none; width: 22px; height: 22px; }
+  .marca-simbolo .icone { fill: none; stroke: currentColor; stroke-width: 3.8; width: 26px; height: 26px; }
   .marca-nome { font-size: 1.3rem; font-weight: 850; letter-spacing: -.02em; }
   .menu-lista { display: grid; gap: 4px; grid-template-columns: none; margin: 0; }
   .menu-item {

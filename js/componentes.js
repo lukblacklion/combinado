@@ -88,8 +88,15 @@
     const idDica = id + '-dica';
     const atributos = Object.assign({ id: id, class: 'entrada', type: o.tipo || 'text', value: o.valor || '',
       'aria-describedby': [o.dica ? idDica : null, idErro].filter(Boolean).join(' ') }, o.atributos || {});
-    const entrada = o.multilinha ? h('textarea', Object.assign({}, atributos, { type: null })) : h('input', atributos);
-    if (o.multilinha) entrada.value = o.valor || '';
+    let entrada;
+    if (o.opcoes) {
+      entrada = h('select', Object.assign({}, atributos, { type: null, value: null }), o.opcoes.map(function (op) {
+        return h('option', { value: op.id }, op.nome);
+      }));
+    } else {
+      entrada = o.multilinha ? h('textarea', Object.assign({}, atributos, { type: null })) : h('input', atributos);
+    }
+    if (o.multilinha || o.opcoes) entrada.value = o.valor || '';
     return h('div', { class: 'campo' + (o.classe ? ' ' + o.classe : '') },
       h('label', { class: 'rotulo', for: id }, o.rotulo, o.opcional ? h('span', { class: 'opcional' }, ' (opcional)') : null),
       o.dica ? h('p', { class: 'dica', id: idDica }, o.dica) : null,
@@ -150,7 +157,7 @@
       h('div', { class: 'acoes-coluna' }, abrir, copiar),
       h('p', { class: 'nota' }, ic('info'), 'Nada é enviado sozinho: você confere e envia no WhatsApp.'));
 
-    window.App.abrirFolha(opcoes.titulo || (M.TITULOS[tipo] + ' · ' + U.primeiroNome(servico.cliente.nome)), conteudo);
+    window.App.abrirFolha(opcoes.titulo || (M.titulo(tipo) + ' · ' + U.primeiroNome(servico.cliente.nome)), conteudo);
   };
 
   function copiarAntigo(area) {

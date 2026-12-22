@@ -43,7 +43,7 @@
   // O cliente respondeu pedindo outra coisa: anota para revisar o orçamento.
   function anotarMudanca(s) {
     const campo = C.campo({ id: 'pedido-mudanca', rotulo: 'O que o cliente pediu?', multilinha: true,
-      atributos: { maxlength: D.LIMITE.texto, rows: '4', placeholder: 'Ex.: quer mais uma tomada na sala', autofocus: true } });
+      atributos: { maxlength: D.LIMITE.texto, rows: '4', placeholder: 'Ex.: quer incluir mais uma coisa', autofocus: true } });
     const entrada = campo.querySelector('textarea');
     entrada.addEventListener('input', function () { C.mostrarErro(campo, ''); });
     window.App.abrirFolha('Cliente pediu mudança', h('form', { novalidate: true, onsubmit: function (ev) {
@@ -116,7 +116,7 @@
     }
 
     return {
-      principal: botao('Oferecer revisão', 'whats', mensagem(s, 'revisao')),
+      principal: botao(D.conviteDeVolta(), 'whats', mensagem(s, 'revisao')),
       outras: [botao('Novo orçamento para este cliente', 'novo', function () { novoPara(s); })]
     };
   }
