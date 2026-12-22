@@ -748,7 +748,7 @@
 
   function exportar() {
     return JSON.stringify({
-      app: 'Recebo', versao: 1, exportadoEm: U.agoraISO(),
+      app: 'Revo', versao: 1, exportadoEm: U.agoraISO(),
       perfil: estado.perfil, servicos: estado.servicos, tema: estado.tema
     }, null, 2);
   }
@@ -756,10 +756,10 @@
   function lerCopia(textoArquivo) {
     let bruto;
     try { bruto = JSON.parse(textoArquivo); } catch (e) {
-      return { erro: 'Este arquivo não é uma cópia do Recebo. Escolha o arquivo .json que você baixou pelo app.' };
+      return { erro: 'Este arquivo não é uma cópia do Revo. Escolha o arquivo .json que você baixou pelo app.' };
     }
-    if (!bruto || typeof bruto !== 'object' || ['Recebo', 'Combinado'].indexOf(bruto.app) < 0 || !Array.isArray(bruto.servicos)) {
-      return { erro: 'Este arquivo não é uma cópia do Recebo. Escolha o arquivo .json que você baixou pelo app.' };
+    if (!bruto || typeof bruto !== 'object' || ['Revo', 'Recebo', 'Combinado'].indexOf(bruto.app) < 0 || !Array.isArray(bruto.servicos)) {
+      return { erro: 'Este arquivo não é uma cópia do Revo. Escolha o arquivo .json que você baixou pelo app.' };
     }
     const novo = limparEstado(bruto);
     if (!novo) return { erro: 'Não consegui ler a cópia. O arquivo pode estar danificado.' };

@@ -42,7 +42,7 @@
     return h('section', { class: 'tela tela-entrar' },
       h('div', { class: 'entrar-marca' },
         h('span', { class: 'entrar-simbolo', 'aria-hidden': 'true' }, ic('marca')),
-        h('span', null, 'Recebo')),
+        h('span', null, 'Revo')),
       h('h1', { class: 'titulo-tela' }, titulo),
       texto ? h('p', { class: 'texto-explica' }, texto) : null,
       filhos);

@@ -170,7 +170,7 @@
   /* ---------- Cópia de segurança ---------- */
 
   function baixarCopia() {
-    const nome = 'recebo-copia-' + U.paraCampoData(U.agora()) + '.json';
+    const nome = 'revo-copia-' + U.paraCampoData(U.agora()) + '.json';
     const texto = D.exportar();
     // No iPhone, o menu de compartilhar é o jeito mais seguro de salvar um arquivo.
     if (U.ehIphone() && window.navigator.canShare && window.File) {
@@ -201,7 +201,7 @@
   function restaurar(arquivo, erro) {
     erro.textContent = '';
     if (!arquivo) return;
-    if (arquivo.size > 5 * 1024 * 1024) { erro.textContent = 'Arquivo grande demais para ser uma cópia do Recebo. Escolha outro.'; return; }
+    if (arquivo.size > 5 * 1024 * 1024) { erro.textContent = 'Arquivo grande demais para ser uma cópia do Revo. Escolha outro.'; return; }
     const leitor = new FileReader();
     leitor.onerror = function () { erro.textContent = 'Não consegui abrir o arquivo. Tente escolher de novo.'; };
     leitor.onload = function () {
