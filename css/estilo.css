@@ -185,8 +185,6 @@ h1, h2, p, .cartao-cliente, .cartao-titulo, .atencao-cliente, .atencao-texto, .a
 }
 .menu-item[aria-current="page"] { color: var(--primaria-texto); font-weight: 750; }
 .menu-item[aria-current="page"] .menu-icone { background: var(--primaria-suave); color: var(--primaria-suave-texto); }
-.menu-novo .menu-icone { box-shadow: inset 0 0 0 2px var(--primaria); color: var(--primaria-texto); }
-.menu-novo[aria-current="page"] .menu-icone { background: var(--primaria); color: var(--primaria-contraste); box-shadow: none; }
 
 /* Barra de "vidro líquido" no celular: flutua, desfoca o que passa atrás e tem
    uma bolha que escorre de uma aba para a outra. */
@@ -206,7 +204,7 @@ h1, h2, p, .cartao-cliente, .cartao-titulo, .atencao-cliente, .atencao-texto, .a
   }
   .menu-lista { position: relative; }
   .menu-item { position: relative; z-index: 1; }
-  .menu-item[aria-current="page"]:not(.menu-novo) .menu-icone { background: transparent; color: var(--primaria-texto); }
+  .menu-item[aria-current="page"] .menu-icone { background: transparent; color: var(--primaria-texto); }
   .menu-item[aria-current="page"] .menu-icone, .menu-item.sob-a-bolha .menu-icone { animation: pulo .42s ease-out; }
   .menu-bolha { display: block; position: absolute; top: 0; bottom: 0; left: 0; width: 25%; pointer-events: none; }
   .menu-bolha::before {
@@ -828,7 +826,6 @@ details[open] > .bloco-resumo::after { content: "−"; }
   .menu-item:hover { background: var(--superficie-2); }
   .menu-icone { width: auto; height: auto; background: none !important; box-shadow: none !important; }
   .menu-item[aria-current="page"] { background: var(--primaria-suave); color: var(--primaria-suave-texto); }
-  .menu-novo .menu-icone, .menu-novo[aria-current="page"] .menu-icone { color: inherit; }
 
   .conteudo { max-width: 780px; margin: 0 auto; width: 100%; padding: 32px 32px 48px; }
 

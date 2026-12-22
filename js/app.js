@@ -7,7 +7,7 @@
 
   const MENU = [
     { rota: 'hoje', rotulo: 'Hoje', icone: 'hoje' },
-    { rota: 'novo', rotulo: 'Novo', icone: 'novo' },
+    { rota: 'novo', rotulo: 'Novo', icone: 'mais' },
     { rota: 'servicos', rotulo: 'Serviços', icone: 'servicos' },
     { rota: 'perfil', rotulo: 'Perfil', icone: 'perfil' }
   ];
