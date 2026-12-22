@@ -58,7 +58,7 @@
     const escuro = escolha === 'escuro' || (escolha === 'auto' && temaEscuroDoAparelho.matches);
     document.documentElement.setAttribute('data-tema', escuro ? 'escuro' : 'claro');
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', escuro ? '#0F1216' : '#F5F6F8');
+    if (meta) meta.setAttribute('content', escuro ? '#111714' : '#F5F6F2');
   }
 
   /* ---------- Menu ---------- */
